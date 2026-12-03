@@ -1,5 +1,5 @@
 /* ==========================================================================
-   BRIGAP 2.0 — APPLICATION CORE ENGINE
+   BRIGAP — APPLICATION CORE ENGINE
    ========================================================================== */
 const STORAGE = {
   domain: "brigap_domain",
@@ -54,54 +54,111 @@ async function initHomePage() {
   const stepDomain = document.getElementById("step-domain");
   const stepLevel = document.getElementById("step-level");
   const domainPill = document.getElementById("chosen-domain-pill");
-  const promptEl = document.getElementById("home-prompt");
+  const domainCourseCount = document.getElementById("domain-course-count");
+  const courseCountSummary = document.getElementById("catalog-course-count");
+  const domainCountSummary = document.getElementById("domain-option-count");
+  const beginnerCourseCount = document.getElementById("beginner-course-count");
+  const statusEl = document.getElementById("home-domain-status");
+  const journeyProgress = document.getElementById("journey-progress");
 
   if (!domainSelect || !stepDomain || !stepLevel) return;
 
   try {
     const res = await fetch("./data/courses.json");
+    if (!res.ok) throw new Error(`Course catalog request failed (${res.status})`);
     const courses = await res.json();
-    const domains = [...new Set(courses.map((c) => String(c["Domain"] || "").trim()).filter(Boolean))].sort();
+    if (!Array.isArray(courses)) throw new Error("Course catalog format is invalid");
+
+    const courseCounts = new Map();
+    courses.forEach((course) => {
+      const domain = String(course["Domain"] || "").trim();
+      if (domain) courseCounts.set(domain, (courseCounts.get(domain) || 0) + 1);
+    });
+    const domains = [...courseCounts.keys()].sort();
 
     domainSelect.innerHTML =
       `<option value="">-- Choose a Domain (${domains.length} available) --</option>` +
-      domains.map((d) => `<option value="${d}">${d}</option>`).join("");
+      domains.map((d) => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join("");
+    domainSelect.disabled = false;
+    if (continueBtn) continueBtn.disabled = true;
+    if (courseCountSummary) courseCountSummary.textContent = String(courses.length);
+    if (domainCountSummary) domainCountSummary.textContent = String(domains.length);
+    if (domainCourseCount) domainCourseCount.textContent = "Select a domain to preview available courses.";
 
     const saved = localStorage.getItem(STORAGE.domain);
     if (saved && domains.includes(saved)) {
       domainSelect.value = saved;
+      if (continueBtn) continueBtn.disabled = false;
+      if (domainCourseCount) {
+        const count = courseCounts.get(saved);
+        domainCourseCount.textContent = `${count} ${count === 1 ? "course" : "courses"} available in this domain.`;
+      }
     }
+
+    const showLevelStep = (domain) => {
+      localStorage.setItem(STORAGE.domain, domain);
+      stepDomain.hidden = true;
+      stepLevel.hidden = false;
+      if (domainPill) domainPill.textContent = domain;
+      if (beginnerCourseCount) {
+        const count = courseCounts.get(domain) || 0;
+        beginnerCourseCount.textContent = `${count} ${count === 1 ? "course" : "courses"} in this domain`;
+      }
+      if (journeyProgress) {
+        journeyProgress.setAttribute("data-step", "2");
+        journeyProgress.setAttribute("aria-label", "Step 2 of 2");
+        journeyProgress.querySelectorAll(".journey-step").forEach((step, index) => {
+          step.classList.toggle("active", index === 1);
+        });
+      }
+    };
+
+    domainSelect.addEventListener("change", () => {
+      const chosen = domainSelect.value;
+      if (continueBtn) continueBtn.disabled = !chosen;
+      if (domainCourseCount) {
+        const count = courseCounts.get(chosen) || 0;
+        domainCourseCount.textContent = chosen
+          ? `${count} ${count === 1 ? "course" : "courses"} available in this domain.`
+          : "Select a domain to preview available courses.";
+      }
+      if (statusEl) statusEl.textContent = "";
+    });
+
+    continueBtn?.addEventListener("click", () => {
+      const chosen = domainSelect.value;
+      if (!chosen) {
+        if (statusEl) statusEl.textContent = "Choose a learning domain before continuing.";
+        return;
+      }
+      showLevelStep(chosen);
+    });
+
+    changeBtn?.addEventListener("click", () => {
+      stepLevel.hidden = true;
+      stepDomain.hidden = false;
+      if (journeyProgress) {
+        journeyProgress.setAttribute("data-step", "1");
+        journeyProgress.setAttribute("aria-label", "Step 1 of 2");
+        journeyProgress.querySelectorAll(".journey-step").forEach((step, index) => {
+          step.classList.toggle("active", index === 0);
+        });
+      }
+    });
   } catch (err) {
     console.error("Failed to load domains:", err);
-    domainSelect.innerHTML = `<option value="Business, Marketing & Management">Business, Marketing & Management</option>`;
+    domainSelect.innerHTML = `<option value="">Course catalogue unavailable</option>`;
+    domainSelect.disabled = true;
+    if (continueBtn) continueBtn.disabled = true;
+    if (domainCourseCount) domainCourseCount.textContent = "The learning domains could not be loaded.";
+    if (statusEl) statusEl.textContent = "Please refresh the page to try again.";
   }
-
-  const showLevelStep = (domain) => {
-    localStorage.setItem(STORAGE.domain, domain);
-    stepDomain.style.display = "none";
-    stepLevel.style.display = "block";
-    if (domainPill) domainPill.textContent = `Domain: ${domain}`;
-    if (promptEl) promptEl.textContent = "Step 2: Choose your learning & assessment track.";
-  };
-
-  continueBtn?.addEventListener("click", () => {
-    const chosen = domainSelect.value;
-    if (!chosen) {
-      alert("Please select a domain to proceed.");
-      return;
-    }
-    showLevelStep(chosen);
-  });
-
-  changeBtn?.addEventListener("click", () => {
-    stepLevel.style.display = "none";
-    stepDomain.style.display = "block";
-    if (promptEl) promptEl.textContent = "Step 1: Choose your domain to begin your personalized journey.";
-  });
 }
 
 /* -------------------- AI Test Maker: 30 Questions Generator -------------------- */
 let activeQuestions = [];
+let activeAnswers = [];
+let currentQuestionIndex = 0;
 let timerInterval = null;
 let secondsElapsed = 0;
 
@@ -120,55 +177,77 @@ function startTimer() {
 }
 
 function updateProgressBar() {
-  const form = document.getElementById("quiz-form");
   const progressFill = document.getElementById("progress-fill");
   const progressContainer = document.getElementById("progress-container");
-  if (!form || !progressFill || !activeQuestions.length) return;
+  const progressLabel = document.getElementById("progress-label");
+  if (!progressFill || !activeQuestions.length) return;
 
   if (progressContainer) progressContainer.style.display = "block";
-  const answered = form.querySelectorAll("input[type='radio']:checked").length;
+  const answered = activeAnswers.filter((answer) => answer !== null).length;
   const pct = Math.round((answered / activeQuestions.length) * 100);
   progressFill.style.width = `${pct}%`;
+  if (progressLabel) progressLabel.textContent = `${answered} of ${activeQuestions.length} answered`;
 }
 
-// Built-in intelligent question generator for instant offline resilience
+// A distinct offline question bank keeps the benchmark usable without an API key.
 function generateDomainFallbackQuestions(domain) {
   const d = domain || "Professional Excellence";
-  const questions = [];
-
   const questionTemplates = [
     { q: "What is the primary objective of strategic planning within {domain}?", a: ["Establishing sustainable operational goals and resource allocation", "Minimizing short-term workforce requirements", "Eliminating compliance reporting procedures", "Standardizing internal marketing slogans"], correct: 0 },
     { q: "Which key performance indicator (KPI) best measures operational efficiency in {domain}?", a: ["Cycle time variance and throughput yield", "Total social media impressions", "Gross employee headcount", "Vendor turnover count"], correct: 0 },
     { q: "How is risk mitigation most systematically integrated into {domain} initiatives?", a: ["Continuous hazard identification, risk assessment, and controls", "Retroactive issue escalation after stakeholder complaints", "Total avoidance of digital tools", "Delegation strictly to external contractors"], correct: 0 },
-    { q: "Under standard framework guidelines in {domain}, what does stakeholder alignment ensure?", a: ["Shared expectations, accountability, and transparent feedback loops", "Complete executive immunity from audits", "Guaranteed single-bid procurement", "Exclusion of cross-functional reviews"], correct: 0 },
-    { q: "In {domain}, what is the main purpose of root cause analysis (RCA)?", a: ["Identifying underlying systemic failure points to prevent recurrence", "Assigning immediate individual liability", "Accelerating executive press releases", "Closing unresolved tickets quickly"], correct: 0 },
-    { q: "How does data-driven decision making enhance {domain} workflows?", a: ["By leveraging validated empirical metrics over intuition alone", "By replacing human oversight with unmonitored scripts", "By increasing subjective review times", "By bypassing verification audits"], correct: 0 }
+    { q: "What does stakeholder alignment help teams achieve in {domain}?", a: ["Shared expectations, clear ownership, and useful feedback", "Fewer documented decisions", "Guaranteed approval without review", "Independent goals for every team"], correct: 0 },
+    { q: "What is the main purpose of root cause analysis in {domain}?", a: ["Finding underlying causes so the problem is less likely to recur", "Assigning blame before gathering evidence", "Closing the issue without follow-up", "Replacing review with a quick estimate"], correct: 0 },
+    { q: "How should evidence guide a decision in {domain}?", a: ["Use relevant, validated information and note its limitations", "Choose whichever metric supports the preferred answer", "Treat an isolated anecdote as conclusive", "Avoid documenting assumptions"], correct: 0 },
+    { q: "When several requests compete for limited resources in {domain}, what is the best first step?", a: ["Compare impact, urgency, effort, and agreed priorities", "Approve requests in the order of the most senior requester", "Divide resources equally without considering outcomes", "Pause all work until more resources appear"], correct: 0 },
+    { q: "Which approach makes an objective most useful for a {domain} project?", a: ["Define a measurable outcome, owner, and review date", "Use a broad goal with no completion criteria", "Change the target whenever progress is reported", "Measure activity without linking it to an outcome"], correct: 0 },
+    { q: "Why map a process before changing a {domain} workflow?", a: ["To identify handoffs, delays, and improvement opportunities", "To add approval steps before understanding the work", "To document only the final outcome", "To avoid consulting people who use the process"], correct: 0 },
+    { q: "How should feedback from people using a {domain} service be handled?", a: ["Look for patterns, validate the findings, and use them to guide improvements", "Act on the loudest comment without checking context", "Collect feedback but exclude it from planning", "Treat all feedback as proof of individual fault"], correct: 0 },
+    { q: "What makes communication effective across a {domain} project team?", a: ["Share timely, relevant updates in a format the audience can use", "Send the same detailed message to every audience", "Wait until the project ends to report risks", "Leave decisions undocumented to stay flexible"], correct: 0 },
+    { q: "What is a sound way to support adoption of a change in {domain}?", a: ["Explain the reason, involve affected people, and provide practical support", "Announce the change only after implementation", "Assume one announcement resolves all concerns", "Discourage questions to keep delivery on schedule"], correct: 0 },
+    { q: "How should compliance records be maintained in {domain}?", a: ["Keep accurate, traceable records according to applicable requirements", "Retain only records that support a preferred outcome", "Allow each team member to use an unrelated format", "Delete records whenever a review is scheduled"], correct: 0 },
+    { q: "Which practice best protects personal information handled in {domain}?", a: ["Collect only necessary data and restrict access to authorized users", "Share complete datasets with anyone involved in the project", "Keep personal data indefinitely by default", "Use real personal data for every demonstration"], correct: 0 },
+    { q: "What should a clear project scope for {domain} describe?", a: ["Expected outcomes, deliverables, boundaries, and constraints", "Only the project title and start date", "Every possible future request as a commitment", "A result without specifying who it serves"], correct: 0 },
+    { q: "How can a team verify quality in a {domain} deliverable?", a: ["Check it against agreed requirements and acceptance criteria", "Rely on appearance without testing the requirements", "Wait for users to report every defect", "Skip review when delivery is running late"], correct: 0 },
+    { q: "What is the appropriate first priority during an incident in {domain}?", a: ["Protect people and essential operations, then assess and communicate the facts", "Resume normal activity before understanding the impact", "Delete records that may be incomplete", "Assign fault before stabilizing the situation"], correct: 0 },
+    { q: "How should disagreement within a {domain} team be addressed?", a: ["Listen to the concerns and compare options against shared goals", "Ignore the disagreement until deadlines pass", "Escalate immediately without discussing the issue", "Choose the view of the most persistent person"], correct: 0 },
+    { q: "What strengthens accountability for a {domain} decision?", a: ["Record the decision, rationale, owner, and follow-up", "Leave ownership implicit so anyone can act", "Avoid noting assumptions or constraints", "Measure success only by how quickly the decision was made"], correct: 0 },
+    { q: "What is a fair basis for selecting a supplier in {domain}?", a: ["Use transparent criteria tied to requirements, value, and risk", "Select the first available supplier without comparison", "Change evaluation criteria after receiving proposals", "Choose based only on familiarity"], correct: 0 },
+    { q: "How should a team evaluate whether {domain} training was effective?", a: ["Check whether learners can apply the intended skills in practice", "Count attendance as the only measure of success", "Assume course completion guarantees competence", "Avoid gathering feedback after the training"], correct: 0 },
+    { q: "What is an important principle when designing a {domain} service?", a: ["Make the service usable and accessible to its intended users", "Optimize only for the most experienced users", "Add steps without testing them with users", "Treat accessibility as unrelated to service quality"], correct: 0 },
+    { q: "What should a performance review in {domain} compare?", a: ["Actual results with targets, context, and relevant evidence", "A single result with an unrelated historical figure", "Opinions without a shared measurement basis", "Activity volume without expected outcomes"], correct: 0 },
+    { q: "What should someone do when they identify an ethical concern in {domain}?", a: ["Raise it through an appropriate channel and document relevant facts", "Ignore it unless a public complaint is made", "Alter records to avoid a difficult conversation", "Share unverified details broadly"], correct: 0 },
+    { q: "How should a process improvement in {domain} be assessed?", a: ["Measure the outcome and check for unintended effects", "Assume a new process is better because it is newer", "Count the number of steps removed only", "Stop monitoring once the change is introduced"], correct: 0 },
+    { q: "What is a useful practice for knowledge management in {domain}?", a: ["Keep important guidance accurate, findable, and maintained", "Store critical guidance only in personal messages", "Keep outdated procedures alongside current ones without labels", "Rely on one person's memory for recurring work"], correct: 0 },
+    { q: "Why plan for continuity in {domain} operations?", a: ["To prepare how essential work can continue through disruption", "To guarantee that no disruption will ever occur", "To remove all routine review steps", "To focus only on events that have happened before"], correct: 0 },
+    { q: "How should limited public resources in {domain} be allocated?", a: ["Use transparent criteria based on need, impact, and public value", "Allocate them without recording the rationale", "Favor requests with the least supporting evidence", "Use the same allocation regardless of changing needs"], correct: 0 },
+    { q: "Which access-control practice reduces avoidable risk in {domain}?", a: ["Grant each person only the access needed for their role", "Share one account across a whole team", "Keep access after responsibilities change", "Use the same password for every service"], correct: 0 },
+    { q: "When should a {domain} initiative be reviewed?", a: ["At agreed milestones and when evidence or conditions materially change", "Only after the final report is published", "Whenever a result is inconvenient", "Only when the original plan has been fully completed"], correct: 0 }
   ];
 
-  for (let i = 1; i <= 30; i++) {
-    const tmpl = questionTemplates[(i - 1) % questionTemplates.length];
-    const qText = tmpl.q.replace(/{domain}/g, d) + ` (Benchmark Competency #${i})`;
-    const options = [...tmpl.a];
-    // Rotate options deterministically
-    const shift = (i % 4);
+  return questionTemplates.map((template, index) => {
+    const qText = template.q.replace(/{domain}/g, d);
+    const options = [...template.a];
+    const shift = ((index + 1) % 4);
     const rotated = options.slice(shift).concat(options.slice(0, shift));
-    const correctAnsText = tmpl.a[tmpl.correct];
-    const newCorrectIdx = rotated.indexOf(correctAnsText);
-
-    questions.push({
+    const correctIndex = rotated.indexOf(template.a[template.correct]);
+    return {
       question: qText,
       options: rotated,
-      answerIndex: newCorrectIdx
-    });
-  }
-
-  return questions;
+      answerIndex: correctIndex
+    };
+  });
 }
 
 async function fetch30DomainMCQs(domain, apiKey) {
+  const offlineResult = (notice) => ({
+    questions: generateDomainFallbackQuestions(domain),
+    source: "offline",
+    notice
+  });
+
   if (!apiKey) {
-    // If no key provided, generate 30 high-fidelity questions instantly
-    return generateDomainFallbackQuestions(domain);
+    return offlineResult("Using the built-in offline question bank.");
   }
 
   const prompt = `Generate exactly 30 multiple-choice questions for the domain "${domain}".
@@ -200,7 +279,7 @@ Return ONLY a valid JSON array of 30 objects with this exact schema:
 
     if (!res.ok) {
       console.warn("Gemini API call failed, falling back to local generator");
-      return generateDomainFallbackQuestions(domain);
+      return offlineResult(`Gemini request failed (${res.status}); using the offline question bank.`);
     }
 
     const data = await res.json();
@@ -223,56 +302,71 @@ Return ONLY a valid JSON array of 30 objects with this exact schema:
         item.answerIndex < 4
       )
     ) {
-      return parsed;
+      return {
+        questions: parsed,
+        source: "gemini",
+        notice: "AI-generated questions are ready."
+      };
     }
-    return generateDomainFallbackQuestions(domain);
+    return offlineResult("Gemini returned an invalid question set; using the offline question bank.");
   } catch (err) {
     console.warn("API Error, using built-in generator:", err);
-    return generateDomainFallbackQuestions(domain);
+    return offlineResult("Gemini could not be reached; using the offline question bank.");
   }
 }
 
-function renderQuizQuestions(questions) {
+function renderActiveQuestion() {
   const form = document.getElementById("quiz-form");
-  const submitBtn = document.getElementById("submit-quiz-btn");
-  if (!form || !submitBtn) return;
+  const previousBtn = document.getElementById("previous-question-btn");
+  const nextBtn = document.getElementById("next-question-btn");
+  const positionEl = document.getElementById("question-position");
+  if (!form || !activeQuestions.length) return;
 
-  activeQuestions = questions;
-
-  form.innerHTML = questions
-    .map(
-      (item, idx) => `
-    <div class="question-box" id="q-container-${idx}">
-      <div class="question-num">Question ${idx + 1} of ${questions.length}</div>
+  const item = activeQuestions[currentQuestionIndex];
+  const selectedAnswer = activeAnswers[currentQuestionIndex];
+  form.innerHTML = `
+    <div class="question-box" id="q-container-${currentQuestionIndex}">
+      <div class="question-num">Question ${currentQuestionIndex + 1} of ${activeQuestions.length}</div>
       <p class="question-text">${escapeHtml(item.question)}</p>
       <div class="options-grid">
         ${item.options
           .map(
             (opt, oIdx) => `
-          <label class="option-label" id="label-${idx}-${oIdx}">
-            <input type="radio" name="q${idx}" value="${oIdx}" onchange="handleOptionSelect(${idx}, ${oIdx})">
+          <label class="option-label${selectedAnswer === oIdx ? " selected" : ""}" id="label-${currentQuestionIndex}-${oIdx}">
+            <input type="radio" name="q${currentQuestionIndex}" value="${oIdx}" ${selectedAnswer === oIdx ? "checked" : ""} onchange="handleOptionSelect(${currentQuestionIndex}, ${oIdx})">
             <span>${escapeHtml(opt)}</span>
           </label>`
           )
           .join("")}
       </div>
-    </div>`
-    )
-    .join("");
+    </div>`;
 
-  submitBtn.style.display = "inline-flex";
-  startTimer();
+  if (previousBtn) previousBtn.disabled = currentQuestionIndex === 0;
+  if (nextBtn) nextBtn.disabled = currentQuestionIndex === activeQuestions.length - 1;
+  if (positionEl) positionEl.textContent = `Question ${currentQuestionIndex + 1} of ${activeQuestions.length}`;
   updateProgressBar();
 }
 
+function renderQuizQuestions(questions) {
+  const controls = document.getElementById("flashcard-controls");
+  const submitBtn = document.getElementById("submit-quiz-btn");
+  if (!document.getElementById("quiz-form") || !submitBtn) return;
+
+  activeQuestions = questions;
+  activeAnswers = Array(questions.length).fill(null);
+  currentQuestionIndex = 0;
+  if (controls) controls.hidden = false;
+  submitBtn.hidden = false;
+  startTimer();
+  renderActiveQuestion();
+}
+
 window.handleOptionSelect = function (qIdx, oIdx) {
-  // Clear siblings
-  for (let i = 0; i < 4; i++) {
-    const el = document.getElementById(`label-${qIdx}-${i}`);
-    if (el) el.classList.remove("selected");
-  }
-  const current = document.getElementById(`label-${qIdx}-${oIdx}`);
-  if (current) current.classList.add("selected");
+  if (qIdx !== currentQuestionIndex || !activeQuestions[qIdx]) return;
+  activeAnswers[qIdx] = oIdx;
+  document.querySelectorAll(`#q-container-${qIdx} .option-label`).forEach((label) => {
+    label.classList.toggle("selected", label.id === `label-${qIdx}-${oIdx}`);
+  });
   updateProgressBar();
 };
 
@@ -280,9 +374,13 @@ function initQuizPage() {
   const form = document.getElementById("quiz-form");
   const keyInput = document.getElementById("gemini-key-input");
   const genBtn = document.getElementById("generate-quiz-btn");
+  const clearKeyBtn = document.getElementById("clear-gemini-key-btn");
+  const previousBtn = document.getElementById("previous-question-btn");
+  const nextBtn = document.getElementById("next-question-btn");
   const submitBtn = document.getElementById("submit-quiz-btn");
   const statusEl = document.getElementById("quiz-status");
   const badgeEl = document.getElementById("quiz-domain-badge");
+  const controls = document.getElementById("flashcard-controls");
 
   if (!form || !genBtn || !submitBtn) return;
 
@@ -297,53 +395,71 @@ function initQuizPage() {
   const runGeneration = async () => {
     const key = (keyInput?.value || "").trim();
     if (key) localStorage.setItem(STORAGE.apiKey, key);
+    else localStorage.removeItem(STORAGE.apiKey);
 
     genBtn.disabled = true;
-    genBtn.textContent = "Generating 30 MCQs...";
-    statusEl.textContent = `Synthesizing 30 domain-specific questions for "${domain}"...`;
+    genBtn.textContent = "Preparing questions...";
+    statusEl.textContent = `Preparing questions for "${domain}"...`;
     form.innerHTML = "";
-    submitBtn.style.display = "none";
+    submitBtn.hidden = true;
+    if (controls) controls.hidden = true;
 
     try {
-      const questions = await fetch30DomainMCQs(domain, key);
-      statusEl.textContent = `${questions.length} questions loaded for ${domain}. Complete and submit below.`;
-      renderQuizQuestions(questions);
+      const result = await fetch30DomainMCQs(domain, key);
+      statusEl.textContent = `${result.notice} ${result.questions.length} questions are ready for ${domain}.`;
+      renderQuizQuestions(result.questions);
     } catch (err) {
       console.error(err);
-      statusEl.textContent = `Generation notice: ${err.message}`;
+      statusEl.textContent = `Question generation failed: ${err.message}. Using the offline question bank.`;
       const fallback = generateDomainFallbackQuestions(domain);
       renderQuizQuestions(fallback);
     } finally {
       genBtn.disabled = false;
-      genBtn.textContent = "Regenerate 30 AI Questions";
+      genBtn.textContent = "Regenerate questions";
     }
   };
 
   genBtn.addEventListener("click", runGeneration);
 
-  // Auto-generate questions on arrival
+  clearKeyBtn?.addEventListener("click", () => {
+    localStorage.removeItem(STORAGE.apiKey);
+    if (keyInput) keyInput.value = "";
+    if (statusEl) statusEl.textContent = "Saved key cleared. Regenerate to use the offline question bank.";
+  });
+
+  previousBtn?.addEventListener("click", () => {
+    if (currentQuestionIndex > 0) {
+      currentQuestionIndex -= 1;
+      renderActiveQuestion();
+    }
+  });
+
+  nextBtn?.addEventListener("click", () => {
+    if (currentQuestionIndex < activeQuestions.length - 1) {
+      currentQuestionIndex += 1;
+      renderActiveQuestion();
+    }
+  });
+
   runGeneration();
 
   submitBtn.addEventListener("click", () => {
     if (!activeQuestions.length) return;
 
-    const unansweredIndex = activeQuestions.findIndex(
-      (_, idx) => !form.querySelector(`input[name="q${idx}"]:checked`)
-    );
+    const unansweredIndex = activeAnswers.findIndex((answer) => answer === null);
     if (unansweredIndex !== -1) {
+      currentQuestionIndex = unansweredIndex;
+      renderActiveQuestion();
       if (statusEl) {
         statusEl.textContent = `Please answer all 30 questions. Question ${unansweredIndex + 1} is still unanswered.`;
       }
-      const unansweredQuestion = document.getElementById(`q-container-${unansweredIndex}`);
-      unansweredQuestion?.scrollIntoView({ behavior: "smooth", block: "center" });
       form.querySelector(`input[name="q${unansweredIndex}"]`)?.focus({ preventScroll: true });
       return;
     }
 
     let score = 0;
     activeQuestions.forEach((item, idx) => {
-      const chosen = form.querySelector(`input[name="q${idx}"]:checked`);
-      if (chosen && Number(chosen.value) === Number(item.answerIndex)) {
+      if (activeAnswers[idx] !== null && Number(activeAnswers[idx]) === Number(item.answerIndex)) {
         score += 1;
       }
     });
@@ -414,16 +530,97 @@ async function initRecommendationPage() {
   const bannerEl = document.getElementById("benchmark-banner");
   const pathNoteEl = document.getElementById("path-note");
   const countEl = document.getElementById("results-count");
+  const timelineEl = document.getElementById("course-timeline");
+  const benchmarkLink = document.getElementById("benchmark-nav-link");
+  const scrollControls = document.getElementById("course-scroll-controls");
+  const scrollLeftBtn = document.getElementById("scroll-courses-left");
+  const scrollRightBtn = document.getElementById("scroll-courses-right");
   if (!listEl) return;
 
+  const updateCourseScrollControls = () => {
+    const maxScroll = Math.max(0, listEl.scrollWidth - listEl.clientWidth);
+    const canScroll = maxScroll > 2;
+    if (scrollControls) scrollControls.hidden = !canScroll;
+    if (scrollLeftBtn) scrollLeftBtn.disabled = !canScroll || listEl.scrollLeft <= 1;
+    if (scrollRightBtn) scrollRightBtn.disabled = !canScroll || listEl.scrollLeft >= maxScroll - 1;
+  };
+
+  const scrollCourseTrack = (direction) => {
+    const firstCard = listEl.querySelector(".course-card");
+    const cardGap = Number.parseFloat(getComputedStyle(listEl).columnGap) || 0;
+    const distance = firstCard ? firstCard.getBoundingClientRect().width + cardGap : listEl.clientWidth;
+    const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+    listEl.scrollBy({ left: distance * direction, behavior });
+  };
+
+  let pointerDrag = null;
+  let suppressDragClick = false;
+  listEl.addEventListener("pointerdown", (event) => {
+    suppressDragClick = false;
+    if (event.target.closest("a")) return;
+    if (event.pointerType === "touch" || event.button !== 0) return;
+    pointerDrag = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startScrollLeft: listEl.scrollLeft,
+      moved: false
+    };
+    listEl.classList.add("is-dragging");
+    listEl.setPointerCapture(event.pointerId);
+  });
+  listEl.addEventListener("pointermove", (event) => {
+    if (!pointerDrag || pointerDrag.pointerId !== event.pointerId) return;
+    const distance = event.clientX - pointerDrag.startX;
+    if (Math.abs(distance) > 5) pointerDrag.moved = true;
+    if (pointerDrag.moved) listEl.scrollLeft = pointerDrag.startScrollLeft - distance;
+  });
+  const finishCourseDrag = (event) => {
+    if (!pointerDrag || pointerDrag.pointerId !== event.pointerId) return;
+    suppressDragClick = pointerDrag.moved;
+    pointerDrag = null;
+    listEl.classList.remove("is-dragging");
+  };
+  listEl.addEventListener("pointerup", finishCourseDrag);
+  listEl.addEventListener("pointercancel", finishCourseDrag);
+  listEl.addEventListener(
+    "click",
+    (event) => {
+      if (!suppressDragClick || event.detail === 0) return;
+      event.preventDefault();
+      event.stopPropagation();
+      suppressDragClick = false;
+    },
+    true
+  );
+  scrollLeftBtn?.addEventListener("click", () => scrollCourseTrack(-1));
+  scrollRightBtn?.addEventListener("click", () => scrollCourseTrack(1));
+  listEl.addEventListener("scroll", updateCourseScrollControls, { passive: true });
+  listEl.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+      event.preventDefault();
+      scrollCourseTrack(event.key === "ArrowLeft" ? -1 : 1);
+    }
+  });
+  window.addEventListener("resize", updateCourseScrollControls);
+
   const savedDomain = getSelectedDomain();
-  const benchmark = JSON.parse(localStorage.getItem(STORAGE.benchmark) || "null") || {
+  const defaultBenchmark = {
     source: "beginner",
     domain: savedDomain,
     score: null,
     total: 30,
     tier: "all"
   };
+  let benchmark = defaultBenchmark;
+  try {
+    const savedBenchmark = JSON.parse(localStorage.getItem(STORAGE.benchmark) || "null");
+    if (savedBenchmark && typeof savedBenchmark === "object" && !Array.isArray(savedBenchmark)) {
+      benchmark = { ...defaultBenchmark, ...savedBenchmark };
+    }
+  } catch (err) {
+    console.warn("Saved benchmark data is invalid; using the beginner path.", err);
+  }
+  if (benchmarkLink) benchmarkLink.hidden = benchmark.source !== "quiz";
 
   const activeDomain = benchmark.domain || savedDomain;
   const recommendedLevel = getRecommendedLevel(benchmark);
@@ -452,13 +649,15 @@ async function initRecommendationPage() {
 
     const domainCourses = rawCourses
       .map(normalizeCourse)
-      .filter((course) => course.domain === activeDomain);
+      .filter((course) => course.domain === activeDomain)
+      .sort((a, b) => levelOrder[a.level] - levelOrder[b.level] || a.title.localeCompare(b.title));
     const availableLevels = new Set(domainCourses.map((course) => course.level));
     let displayStartingLevel = recommendedLevel;
     let pathNote = "";
 
     if (!availableLevels.has(recommendedLevel)) {
       if (recommendedLevel === "beginner") {
+        displayStartingLevel = availableLevels.has("intermediate") ? "intermediate" : "advanced";
         pathNote = "No beginner-level courses are tagged in this domain. The full available list starts at the next tagged level.";
       } else if (recommendedLevel === "intermediate" && availableLevels.has("advanced")) {
         displayStartingLevel = "advanced";
@@ -472,20 +671,19 @@ async function initRecommendationPage() {
       }
     }
 
-    const courses = domainCourses
-      .filter((course) => levelOrder[course.level] >= levelOrder[displayStartingLevel])
-      .sort((a, b) => levelOrder[a.level] - levelOrder[b.level] || a.title.localeCompare(b.title));
+    const coursesByLevel = {
+      beginner: domainCourses.filter((course) => course.level === "beginner"),
+      intermediate: domainCourses.filter((course) => course.level === "intermediate"),
+      advanced: domainCourses.filter((course) => course.level === "advanced")
+    };
 
     if (pathNoteEl) {
       pathNoteEl.textContent = pathNote;
       pathNoteEl.hidden = !pathNote;
     }
 
-    if (countEl) {
-      countEl.textContent = `Showing ${courses.length} ${courses.length === 1 ? "course" : "courses"}`;
-    }
-
-    if (!courses.length) {
+    if (!domainCourses.length) {
+      if (timelineEl) timelineEl.hidden = true;
       listEl.innerHTML = `
         <div class="course-empty glass-panel">
           <h2>No courses are available for this learning path yet.</h2>
@@ -494,9 +692,41 @@ async function initRecommendationPage() {
       return;
     }
 
-    listEl.innerHTML = courses
-      .map(
-        (c) => `
+    const levels = ["beginner", "intermediate", "advanced"];
+    if (timelineEl) {
+      timelineEl.hidden = false;
+      timelineEl.innerHTML = levels
+        .map((level, index) => {
+          const levelCourses = coursesByLevel[level];
+          const isActive = level === displayStartingLevel;
+          return `
+            <button type="button" class="timeline-step${isActive ? " active" : ""}" data-level="${level}"
+              aria-pressed="${isActive}" ${levelCourses.length ? "" : "disabled"}>
+              <span class="timeline-step-number">0${index + 1}</span>
+              <span class="timeline-step-name">${level[0].toUpperCase() + level.slice(1)}</span>
+              <span class="timeline-step-count">${levelCourses.length} ${levelCourses.length === 1 ? "course" : "courses"}</span>
+              ${isActive ? '<span class="timeline-step-recommendation">Suggested start</span>' : ""}
+            </button>`;
+        })
+        .join("");
+    }
+
+    const renderCourseLevel = (level) => {
+      const courses = coursesByLevel[level];
+      if (countEl) {
+        countEl.textContent = `Showing ${courses.length} ${level} ${courses.length === 1 ? "course" : "courses"}`;
+      }
+      if (timelineEl) {
+        timelineEl.querySelectorAll(".timeline-step").forEach((button) => {
+          const isActive = button.dataset.level === level;
+          button.classList.toggle("active", isActive);
+          button.setAttribute("aria-pressed", String(isActive));
+        });
+      }
+
+      listEl.innerHTML = courses
+        .map(
+          (c) => `
         <article class="course-card">
           <div>
             <div class="course-badge-row">
@@ -513,13 +743,23 @@ async function initRecommendationPage() {
             </div>
             ${
               c.url
-                ? `<a class="btn btn-primary course-link" href="${escapeHtml(c.url)}" target="_blank" rel="noopener noreferrer">View course <span aria-hidden="true">&rarr;</span></a>`
+                ? `<a class="btn btn-primary course-link" href="${escapeHtml(c.url)}" target="_blank" rel="noopener noreferrer">View course</a>`
                 : `<span style="display:block;margin-top:14px;font-size:12px;color:var(--text-dim);text-align:center;">Link pending sync</span>`
             }
           </div>
         </article>`
-      )
-      .join("");
+        )
+        .join("");
+      listEl.scrollTo({ left: 0, behavior: "auto" });
+      updateCourseScrollControls();
+    };
+
+    timelineEl?.addEventListener("click", (event) => {
+      const button = event.target.closest(".timeline-step");
+      if (button && !button.disabled) renderCourseLevel(button.dataset.level);
+    });
+
+    renderCourseLevel(displayStartingLevel);
   } catch (err) {
     console.error("Course load error:", err);
     if (countEl) countEl.textContent = "Course catalog unavailable";

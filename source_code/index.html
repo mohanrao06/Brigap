@@ -3,140 +3,116 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Brigap 2.0 — Smart AI Skill Benchmark & Recommendation</title>
+  <meta name="theme-color" content="#f5f5f0">
+  <meta name="description" content="Choose a learning domain, explore curated courses, and benchmark your professional skills with Brigap.">
+  <title>Brigap — A clearer way to grow</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body class="home">
-
-  <!-- Ambient Wave SVG Backdrop -->
-  <svg class="bg-ambient" viewBox="0 0 1517 710" preserveAspectRatio="none" aria-hidden="true">
-    <defs>
-      <linearGradient id="gTL" x1="0" y1="0" x2=".55" y2=".85">
-        <stop offset="0" stop-color="#06334c"/><stop offset=".6" stop-color="#0a6a86"/><stop offset="1" stop-color="#2fb8cf"/>
-      </linearGradient>
-      <linearGradient id="gR" x1="0" y1="1" x2="1" y2="0">
-        <stop offset="0" stop-color="#0a4674"/><stop offset="1" stop-color="#2f679f"/>
-      </linearGradient>
-      <linearGradient id="gBL" x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0" stop-color="#2d80be"/><stop offset=".35" stop-color="#14679a"/><stop offset="1" stop-color="#03456a"/>
-      </linearGradient>
-      <linearGradient id="gBR" x1="0" y1="1" x2="1" y2="0">
-        <stop offset="0" stop-color="#0395b3"/><stop offset=".25" stop-color="#1ebcc7"/><stop offset="1" stop-color="#0a90a4"/>
-      </linearGradient>
-      <filter id="glow" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="6"/></filter>
-    </defs>
-    <path d="M0 0 H372 C332 72 242 135 122 170 C78 182 36 188 0 190Z" fill="url(#gTL)"/>
-    <path d="M372 0 C332 72 242 135 122 170 C78 182 36 188 0 190" fill="none" stroke="#9ffcff" stroke-width="4" opacity=".8" filter="url(#glow)"/>
-    <path d="M1517 203 C1440 212 1368 290 1160 332 C1292 338 1422 310 1517 268Z" fill="url(#gR)"/>
-    <path d="M1517 203 C1440 212 1368 290 1160 332" fill="none" stroke="#8ab8f5" stroke-width="4" opacity=".6" filter="url(#glow)"/>
-    <path d="M0 622 C120 618 250 648 400 690 C470 708 520 718 560 710 V710 H0Z" fill="url(#gBL)"/>
-    <path d="M980 710 C1130 690 1260 676 1517 590 V710Z" fill="url(#gBR)"/>
-    <path d="M980 710 C1130 690 1260 676 1517 590" fill="none" stroke="#6ff5ee" stroke-width="4" opacity=".7" filter="url(#glow)"/>
-  </svg>
-
   <header class="topbar">
-    <a href="index.html" class="brand">
+    <a href="index.html" class="brand" aria-label="Brigap home">
       Brigap
-      <span class="brand-badge">2.0</span>
     </a>
-    <nav class="nav-links">
-      <a href="index.html" class="nav-link active">Home</a>
-
-      <a href="course-recommendation.html" class="nav-link">Recommendations</a>
-    </nav>
   </header>
 
-  <main class="main-wrapper">
-    <div class="hero-header">
-      <h1 class="hero-title">Welcome to <span>Brigap</span></h1>
-      <p class="hero-sub">A smart platform to discover, benchmark and accelerate your professional capabilities.</p>
-      <p id="home-prompt" style="font-size:15px;color:#8ff5ec;margin-top:8px;font-weight:600;">
-        Step 1: Choose your domain to begin your personalized journey.
-      </p>
-      <div class="accent-line"></div>
-    </div>
-
-    <!-- STEP 1: Domain Selection -->
-    <div id="step-domain" class="glass-panel domain-card">
-      <label for="home-domain-select" class="field-label">Select Your Learning Domain</label>
-      <select id="home-domain-select" class="styled-select">
-        <option value="">Loading domains from Karmayogi catalog...</option>
-      </select>
-      <div style="margin-top:24px;text-align:right;">
-        <button type="button" id="continue-domain-btn" class="btn btn-primary" style="width:100%;">
-          Continue to Expertise Track →
-        </button>
+  <main class="main-wrapper home-wrapper">
+    <section class="home-hero" aria-labelledby="home-title">
+      <div class="home-hero-copy">
+        <p class="eyebrow">YOUR PROFESSIONAL LEARNING SPACE</p>
+        <h1 class="hero-title" id="home-title">Make your next step <span>count.</span></h1>
+        <p class="hero-sub">Find the right courses for your goals, or benchmark what you already know. A focused learning path starts with one choice.</p>
+        <div class="hero-proof" aria-label="Learning options">
+          <span><strong id="catalog-course-count">—</strong> curated courses</span>
+          <span class="proof-divider" aria-hidden="true"></span>
+          <span><strong id="domain-option-count">—</strong> learning domains</span>
+        </div>
       </div>
-    </div>
+      <aside class="hero-note" aria-label="How Brigap works">
+        <p class="hero-note-label">A SIMPLE WAY FORWARD</p>
+        <p class="hero-note-title">Learn at your level.</p>
+        <p class="hero-note-copy">Start exploring straight away, or take a short benchmark to find your best-fit starting point.</p>
+        <div class="hero-note-rule"></div>
+        <p class="hero-note-foot">Courses and recommendations, in one place.</p>
+      </aside>
+    </section>
 
-    <!-- STEP 2: Path Cards (Shown after domain chosen) -->
-    <div id="step-level" style="display:none;width:100%;">
-      <div style="text-align:center;margin-bottom:28px;">
-        <span id="chosen-domain-pill" class="brand-badge" style="font-size:14px;padding:8px 18px;"></span>
-        <button type="button" id="change-domain-btn" class="btn btn-secondary" style="margin-left:12px;padding:6px 16px;font-size:13px;">
-          Change Domain
-        </button>
+    <section class="journey-section" aria-labelledby="journey-title">
+      <div class="journey-heading">
+        <div>
+          <p class="eyebrow">GET STARTED</p>
+          <h2 id="journey-title">Build your learning path</h2>
+        </div>
+        <div class="journey-progress" id="journey-progress" data-step="1" aria-label="Step 1 of 2">
+          <span class="journey-step active"><span class="step-number">01</span> Choose a domain</span>
+          <span class="journey-connector" aria-hidden="true"></span>
+          <span class="journey-step"><span class="step-number">02</span> Choose a track</span>
+        </div>
       </div>
 
-      <div class="track-grid">
-        <!-- Beginner Card -->
-        <a class="track-card beginner" href="course-recommendation.html" onclick="selectPath('beginner')">
+      <div id="step-domain" class="glass-panel domain-card step-panel">
+        <div class="panel-heading">
           <div>
-            <div class="track-header">
-              <div class="track-icon">
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#42e4e2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
-                  <path d="M6 12v5c3 3 9 3 12 0v-5"/>
-                </svg>
-              </div>
-              <div>
-                <h2 class="track-title">Beginner</h2>
-                <span class="track-badge">Foundational Track</span>
-              </div>
-            </div>
-            <p class="track-desc">
-              Browse every course in your chosen domain, ordered from beginner through intermediate to advanced.
-            </p>
+            <p class="panel-kicker">STEP 01</p>
+            <h3>What would you like to learn?</h3>
+            <p class="panel-copy">Choose a domain to see relevant courses and assessment options.</p>
           </div>
-          <div class="track-footer">
-            <span style="font-size:13px;color:#8ff5ec;font-weight:600;">Instant Course Access</span>
-            <div class="track-arrow">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M5 12h14M12 5l7 7-7 7"/>
-              </svg>
-            </div>
-          </div>
-        </a>
-
-        <!-- Experienced Card -->
-        <a class="track-card experienced" href="ai-test-maker.html" onclick="selectPath('experienced')">
-          <div>
-            <div class="track-header">
-              <div class="track-icon">
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#4b9fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
-                </svg>
-              </div>
-              <div>
-                <h2 class="track-title">Experienced</h2>
-                <span class="track-badge">AI Benchmarking Track</span>
-              </div>
-            </div>
-            <p class="track-desc">
-              Answer a 30-question benchmark to find your recommended beginner, intermediate, or advanced starting point.
-            </p>
-          </div>
-          <div class="track-footer">
-            <span style="font-size:13px;color:#93c5fd;font-weight:600;">30 Dynamic MCQs</span>
-            <div class="track-arrow">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M5 12h14M12 5l7 7-7 7"/>
-              </svg>
-            </div>
-          </div>
-        </a>
+        </div>
+        <label for="home-domain-select" class="field-label">Learning domain</label>
+        <select id="home-domain-select" class="styled-select" disabled aria-describedby="domain-course-count home-domain-status">
+          <option value="">Loading learning domains…</option>
+        </select>
+        <div class="domain-card-footer">
+          <p id="domain-course-count" class="domain-course-count" aria-live="polite">Loading the course catalogue…</p>
+          <button type="button" id="continue-domain-btn" class="btn btn-primary" disabled>
+            Continue to learning tracks
+          </button>
+        </div>
+        <p id="home-domain-status" class="form-status" role="status" aria-live="polite"></p>
       </div>
-    </div>
+
+      <div id="step-level" class="step-panel" hidden>
+        <div class="selected-domain-row">
+          <p class="selected-domain-copy">Your selected domain <strong id="chosen-domain-pill" class="selected-domain-pill"></strong></p>
+          <button type="button" id="change-domain-btn" class="btn btn-secondary">Change domain</button>
+        </div>
+        <div class="track-grid">
+          <a class="track-card beginner" href="course-recommendation.html" onclick="selectPath('beginner')">
+            <div class="track-card-topline">
+              <span class="track-index">01</span>
+              <span class="track-badge">SELF-PACED LEARNING</span>
+            </div>
+            <div>
+              <h3 class="track-title">Explore courses</h3>
+              <p class="track-desc">Browse courses in your chosen domain, arranged from foundational through to advanced.</p>
+            </div>
+            <div class="track-footer">
+              <span id="beginner-course-count">Explore the full course list</span>
+              <span class="track-action">View courses</span>
+            </div>
+          </a>
+
+          <a class="track-card experienced" href="ai-test-maker.html" onclick="selectPath('experienced')">
+            <div class="track-card-topline">
+              <span class="track-index">02</span>
+              <span class="track-badge">SKILL BENCHMARK</span>
+            </div>
+            <div>
+              <h3 class="track-title">Check your level</h3>
+              <p class="track-desc">Take a 30-question assessment and get a course starting point matched to your experience.</p>
+            </div>
+            <div class="track-footer">
+              <span>30 questions · about 10 minutes</span>
+              <span class="track-action">Begin assessment</span>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <footer class="home-footer">
+      <span>Thoughtful learning for meaningful progress.</span>
+      <span>Brigap</span>
+    </footer>
   </main>
 
   <script src="script.js" defer></script>

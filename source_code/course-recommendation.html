@@ -3,42 +3,55 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Course Recommendations — Brigap 2.0</title>
+  <title>Learning Path — Brigap</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
   <header class="topbar">
     <a href="index.html" class="brand">
-      Bri<span>gap</span>
-      <span class="brand-badge">2.0</span>
+      Brigap
     </a>
-    <div class="nav-links">
+    <nav class="nav-links" aria-label="Main navigation">
       <a href="index.html" class="nav-link">Home</a>
-      <a href="ai-test-maker.html" class="nav-link">Benchmark</a>
+      <a href="ai-test-maker.html" id="benchmark-nav-link" class="nav-link">Benchmark</a>
       <a href="course-recommendation.html" class="nav-link active">Courses</a>
-    </div>
+    </nav>
   </header>
 
   <main class="main-wrapper">
     <div class="hero-header hub-hero">
-      <p class="eyebrow">YOUR NEXT STEP</p>
-      <h1 class="hero-title">Personalized Course Hub</h1>
+      <p class="eyebrow">YOUR LEARNING PATH</p>
+      <h1 class="hero-title">Your course roadmap</h1>
       <p id="benchmark-banner" class="hero-sub" aria-live="polite">
         Preparing your learning path...
       </p>
       <p id="path-note" class="path-note" role="status" hidden></p>
     </div>
 
+    <div id="course-timeline" class="course-timeline" aria-label="Course levels" hidden></div>
+
     <div class="course-results-meta">
       <span id="results-count" aria-live="polite">Loading your courses...</span>
-      <span class="level-order-note">Difficulty labels are estimates from iGOT course descriptions.</span>
+      <span class="level-order-note">Choose a stage to explore courses.</span>
     </div>
 
-    <div id="recommendations-list" class="course-grid" aria-live="polite"></div>
+    <div id="course-scroll-controls" class="course-scroll-controls" hidden>
+      <p class="course-scroll-hint">Swipe or drag to browse courses</p>
+      <div class="course-scroll-buttons">
+        <button type="button" id="scroll-courses-left" class="btn btn-secondary" aria-label="Scroll courses left" aria-controls="recommendations-list">
+          Previous courses
+        </button>
+        <button type="button" id="scroll-courses-right" class="btn btn-secondary" aria-label="Scroll courses right" aria-controls="recommendations-list">
+          Next courses
+        </button>
+      </div>
+    </div>
 
-    <div style="text-align:center;margin-top:48px;">
-      <a class="btn btn-secondary" href="index.html">← Back to Dashboard</a>
+    <div id="recommendations-list" class="course-grid" role="region" aria-label="Courses for the selected level" aria-live="polite" tabindex="0"></div>
+
+    <div class="recommendations-footer">
+      <a class="btn btn-secondary" href="index.html">Back to home</a>
     </div>
   </main>
 

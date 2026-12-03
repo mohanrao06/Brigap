@@ -3,61 +3,77 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AI Skill Benchmark Assessment — Brigap 2.0</title>
+  <title>Skill Benchmark — Brigap</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
   <header class="topbar">
-    <a href="index.html" class="brand">
-      Bri<span>gap</span>
-      <span class="brand-badge">2.0</span>
+    <a href="index.html" class="brand" aria-label="Brigap home">
+      Brigap
     </a>
-    <div style="display:flex;align-items:center;gap:12px;">
-      <span id="quiz-domain-badge" class="brand-badge" style="font-size:13px;padding:6px 14px;"></span>
-      <a href="index.html" class="btn btn-secondary" style="padding:8px 16px;font-size:13px;">Dashboard</a>
+    <div class="quiz-topbar-actions">
+      <span id="quiz-domain-badge" class="brand-badge"></span>
+      <a href="index.html" class="btn btn-secondary">Home</a>
     </div>
   </header>
 
-  <main class="main-wrapper" style="max-width:860px;">
+  <main class="main-wrapper quiz-main">
     <div class="hero-header" style="text-align:left;margin-bottom:28px;">
-      <h1 class="hero-title" style="font-size:36px;margin-bottom:8px;">AI Domain Skill Benchmark</h1>
+      <h1 class="hero-title" style="font-size:36px;margin-bottom:8px;">Skill benchmark</h1>
       <p id="quiz-subtitle" class="hero-sub" style="font-size:15px;">
-        Answer all 30 questions to find your starting point: <strong>0–15</strong> beginner,
+        Answer 30 questions to find your starting point: <strong>0–15</strong> beginner,
         <strong>16–24</strong> intermediate, or <strong>25–30</strong> advanced.
       </p>
     </div>
 
-    <!-- API Config & Generator Bar -->
-    <div class="glass-panel" style="padding:20px 24px;margin-bottom:24px;">
-      <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
-        <input id="gemini-key-input" type="password" placeholder="Paste Gemini API Key (optional - built-in smart offline generator included)"
-          class="styled-input" style="flex:1;min-width:260px;font-size:14px;padding:12px 16px;">
-        <button type="button" id="generate-quiz-btn" class="btn btn-primary" style="padding:12px 24px;font-size:14px;">
-          Generate 30 AI Questions
-        </button>
+    <section class="glass-panel api-key-panel" aria-label="Question generation options">
+      <div class="api-key-fields">
+        <div class="api-key-input-wrap">
+          <label for="gemini-key-input" class="field-label">Optional Gemini API key</label>
+          <input id="gemini-key-input" type="password" autocomplete="off"
+            placeholder="Paste a key for AI-generated questions"
+            class="styled-input">
+        </div>
+        <div class="api-key-actions">
+          <button type="button" id="generate-quiz-btn" class="btn btn-primary">
+            Generate questions
+          </button>
+          <button type="button" id="clear-gemini-key-btn" class="btn btn-secondary">
+            Clear saved key
+          </button>
+        </div>
       </div>
-    </div>
+      <p class="api-key-help">Leave the key blank to use the built-in offline question bank.</p>
+    </section>
 
-    <!-- Live Status & Progress -->
     <div class="quiz-header-bar">
-      <div id="quiz-status" style="font-size:14px;color:#8ff5ec;font-weight:500;">
-        Ready. Click 'Generate 30 AI Questions' to begin your assessment.
+      <div id="quiz-status" role="status" aria-live="polite">
+        Preparing your questions…
       </div>
       <div id="quiz-timer" class="timer-pill" style="display:none;">Elapsed: 00:00</div>
     </div>
 
-    <div class="progress-bar-container" id="progress-container" style="display:none;">
-      <div class="progress-bar-fill" id="progress-fill"></div>
+    <div class="quiz-progress" id="progress-container" style="display:none;">
+      <div class="quiz-progress-label" id="progress-label">0 of 30 answered</div>
+      <div class="progress-bar-container">
+        <div class="progress-bar-fill" id="progress-fill"></div>
+      </div>
     </div>
 
-    <form id="quiz-form" style="display:grid;gap:16px;"></form>
+    <form id="quiz-form" class="quiz-form"></form>
 
-    <div style="margin-top:36px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap;">
-      <button type="button" id="submit-quiz-btn" class="btn btn-primary" style="display:none;padding:16px 36px;font-size:16px;">
-        Submit 30 Answers &amp; Unlock Recommendations →
+    <div id="flashcard-controls" class="flashcard-controls" hidden>
+      <button type="button" id="previous-question-btn" class="btn btn-secondary">Previous</button>
+      <span id="question-position" aria-live="polite">Question 1 of 30</span>
+      <button type="button" id="next-question-btn" class="btn btn-secondary">Next</button>
+    </div>
+
+    <div class="quiz-actions">
+      <button type="button" id="submit-quiz-btn" class="btn btn-primary" hidden>
+        View my learning path
       </button>
-      <a class="btn btn-secondary" href="index.html">← Back to Dashboard</a>
+      <a class="btn btn-secondary" href="index.html">Back to home</a>
     </div>
   </main>
 
