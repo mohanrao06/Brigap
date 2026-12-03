@@ -234,11 +234,12 @@ function initQuizPage() {
     // > 15  => "intermediate_advanced" (Intermediate & Advanced courses)
     // <= 15 => "all" (All courses of that domain)
     let tier = "all";
-    if (score > 20) {
+    if (score > 25) {
       tier = "advanced";
-    } else if (score > 15) {
-      tier = "intermediate_advanced";
-    }
+    } else if ((score >  15) and (score < 25)) {
+      tier = "intermediate";
+    }else {
+      tier = "beginner"; }
 
     localStorage.setItem(
       STORAGE.benchmark,
