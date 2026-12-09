@@ -48,7 +48,12 @@ function selectPath(level) {
 
 /* -------------------- STEP 1 & 2: Home Page Controller -------------------- */
 async function initHomePage() {
-  const domainSelect = document.getElementById("home-domain-select");
+  const homeIntro = document.querySelector(".home-hero");
+  const startJourneyBtn = document.getElementById("start-journey-btn");
+  const backHomeBtn = document.getElementById("back-home-btn");
+  const journeySection = document.getElementById("journey-section");
+  const journeyTitle = document.getElementById("journey-title");
+  const domainOptions = document.getElementById("domain-options");
   const continueBtn = document.getElementById("continue-domain-btn");
   const changeBtn = document.getElementById("change-domain-btn");
   const stepDomain = document.getElementById("step-domain");
@@ -61,7 +66,19 @@ async function initHomePage() {
   const statusEl = document.getElementById("home-domain-status");
   const journeyProgress = document.getElementById("journey-progress");
 
-  if (!domainSelect || !stepDomain || !stepLevel) return;
+  if (!domainOptions || !stepDomain || !stepLevel || !journeySection) return;
+
+  startJourneyBtn?.addEventListener("click", () => {
+    if (homeIntro) homeIntro.hidden = true;
+    journeySection.hidden = false;
+    journeyTitle?.focus();
+  });
+
+  backHomeBtn?.addEventListener("click", () => {
+    journeySection.hidden = true;
+    if (homeIntro) homeIntro.hidden = false;
+    startJourneyBtn?.focus();
+  });
 
   try {
     const res = await fetch("./data/courses.json");
@@ -75,11 +92,23 @@ async function initHomePage() {
       if (domain) courseCounts.set(domain, (courseCounts.get(domain) || 0) + 1);
     });
     const domains = [...courseCounts.keys()].sort();
+    if (!domains.length) throw new Error("Course catalog has no learning domains");
 
-    domainSelect.innerHTML =
-      `<option value="">-- Choose a Domain (${domains.length} available) --</option>` +
-      domains.map((d) => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join("");
-    domainSelect.disabled = false;
+    domainOptions.innerHTML = domains.map((domain, index) => {
+      const count = courseCounts.get(domain);
+      return `
+        <label class="domain-option">
+          <input class="domain-option-input" type="radio" name="home-domain" id="home-domain-${index}" value="${escapeHtml(domain)}">
+          <span class="domain-option-content">
+            <span class="domain-option-copy">
+              <span class="domain-option-name">${escapeHtml(domain)}</span>
+              <span class="domain-option-count">${count} ${count === 1 ? "course" : "courses"}</span>
+            </span>
+            <span class="domain-option-indicator" aria-hidden="true"></span>
+          </span>
+        </label>
+      `;
+    }).join("");
     if (continueBtn) continueBtn.disabled = true;
     if (courseCountSummary) courseCountSummary.textContent = String(courses.length);
     if (domainCountSummary) domainCountSummary.textContent = String(domains.length);
@@ -87,7 +116,12 @@ async function initHomePage() {
 
     const saved = localStorage.getItem(STORAGE.domain);
     if (saved && domains.includes(saved)) {
-      domainSelect.value = saved;
+      const savedOption = [...domainOptions.querySelectorAll('input[name="home-domain"]')]
+        .find((option) => option.value === saved);
+      if (savedOption) {
+        savedOption.checked = true;
+        savedOption.closest(".domain-option").classList.add("is-selected");
+      }
       if (continueBtn) continueBtn.disabled = false;
       if (domainCourseCount) {
         const count = courseCounts.get(saved);
@@ -113,8 +147,11 @@ async function initHomePage() {
       }
     };
 
-    domainSelect.addEventListener("change", () => {
-      const chosen = domainSelect.value;
+    domainOptions.addEventListener("change", (event) => {
+      const chosen = event.target.value;
+      domainOptions.querySelectorAll(".domain-option").forEach((option) => {
+        option.classList.toggle("is-selected", option.querySelector("input").checked);
+      });
       if (continueBtn) continueBtn.disabled = !chosen;
       if (domainCourseCount) {
         const count = courseCounts.get(chosen) || 0;
@@ -126,7 +163,7 @@ async function initHomePage() {
     });
 
     continueBtn?.addEventListener("click", () => {
-      const chosen = domainSelect.value;
+      const chosen = domainOptions.querySelector('input[name="home-domain"]:checked')?.value || "";
       if (!chosen) {
         if (statusEl) statusEl.textContent = "Choose a learning domain before continuing.";
         return;
@@ -144,11 +181,12 @@ async function initHomePage() {
           step.classList.toggle("active", index === 0);
         });
       }
+      const selectedOption = domainOptions.querySelector('input[name="home-domain"]:checked');
+      (selectedOption || domainOptions.querySelector("input"))?.focus();
     });
   } catch (err) {
     console.error("Failed to load domains:", err);
-    domainSelect.innerHTML = `<option value="">Course catalogue unavailable</option>`;
-    domainSelect.disabled = true;
+    domainOptions.textContent = "The learning domains could not be loaded.";
     if (continueBtn) continueBtn.disabled = true;
     if (domainCourseCount) domainCourseCount.textContent = "The learning domains could not be loaded.";
     if (statusEl) statusEl.textContent = "Please refresh the page to try again.";

@@ -18,29 +18,25 @@
   <main class="main-wrapper home-wrapper">
     <section class="home-hero" aria-labelledby="home-title">
       <div class="home-hero-copy">
-        <p class="eyebrow">YOUR PROFESSIONAL LEARNING SPACE</p>
-        <h1 class="hero-title" id="home-title">Make your next step <span>count.</span></h1>
-        <p class="hero-sub">Find the right courses for your goals, or benchmark what you already know. A focused learning path starts with one choice.</p>
+        <p class="eyebrow">Learning that moves you forward</p>
+        <h1 class="hero-title" id="home-title">Build skills for what comes <span>next.</span></h1>
+        <p class="hero-sub">Explore focused courses and find a learning path that fits your goals, experience, and ambition.</p>
+        <button type="button" id="start-journey-btn" class="btn btn-primary hero-cta">
+          Get started <span aria-hidden="true">→</span>
+        </button>
         <div class="hero-proof" aria-label="Learning options">
           <span><strong id="catalog-course-count">—</strong> curated courses</span>
           <span class="proof-divider" aria-hidden="true"></span>
           <span><strong id="domain-option-count">—</strong> learning domains</span>
         </div>
       </div>
-      <aside class="hero-note" aria-label="How Brigap works">
-        <p class="hero-note-label">A SIMPLE WAY FORWARD</p>
-        <p class="hero-note-title">Learn at your level.</p>
-        <p class="hero-note-copy">Start exploring straight away, or take a short benchmark to find your best-fit starting point.</p>
-        <div class="hero-note-rule"></div>
-        <p class="hero-note-foot">Courses and recommendations, in one place.</p>
-      </aside>
     </section>
 
-    <section class="journey-section" aria-labelledby="journey-title">
+    <section id="journey-section" class="journey-section" aria-labelledby="journey-title" hidden>
       <div class="journey-heading">
         <div>
           <p class="eyebrow">GET STARTED</p>
-          <h2 id="journey-title">Build your learning path</h2>
+          <h2 id="journey-title" tabindex="-1">Choose your learning domain</h2>
         </div>
         <div class="journey-progress" id="journey-progress" data-step="1" aria-label="Step 1 of 2">
           <span class="journey-step active"><span class="step-number">01</span> Choose a domain</span>
@@ -53,14 +49,15 @@
         <div class="panel-heading">
           <div>
             <p class="panel-kicker">STEP 01</p>
-            <h3>What would you like to learn?</h3>
-            <p class="panel-copy">Choose a domain to see relevant courses and assessment options.</p>
+            <h3>Start with what interests you</h3>
+            <p class="panel-copy">Pick a domain to explore its courses and learning tracks.</p>
           </div>
+          <button type="button" id="back-home-btn" class="btn btn-secondary">Back</button>
         </div>
-        <label for="home-domain-select" class="field-label">Learning domain</label>
-        <select id="home-domain-select" class="styled-select" disabled aria-describedby="domain-course-count home-domain-status">
-          <option value="">Loading learning domains…</option>
-        </select>
+        <fieldset class="domain-options-fieldset">
+          <legend class="field-label">Available learning domains</legend>
+          <div id="domain-options" class="domain-options" aria-describedby="domain-course-count home-domain-status"></div>
+        </fieldset>
         <div class="domain-card-footer">
           <p id="domain-course-count" class="domain-course-count" aria-live="polite">Loading the course catalogue…</p>
           <button type="button" id="continue-domain-btn" class="btn btn-primary" disabled>
