@@ -59,6 +59,7 @@ async function initHomePage() {
   const stepDomain = document.getElementById("step-domain");
   const stepLevel = document.getElementById("step-level");
   const domainPill = document.getElementById("chosen-domain-pill");
+  const selectedDomainName = document.getElementById("selected-domain-name");
   const domainCourseCount = document.getElementById("domain-course-count");
   const courseCountSummary = document.getElementById("catalog-course-count");
   const domainCountSummary = document.getElementById("domain-option-count");
@@ -112,7 +113,8 @@ async function initHomePage() {
     if (continueBtn) continueBtn.disabled = true;
     if (courseCountSummary) courseCountSummary.textContent = String(courses.length);
     if (domainCountSummary) domainCountSummary.textContent = String(domains.length);
-    if (domainCourseCount) domainCourseCount.textContent = "Choose a domain to preview its available courses.";
+    if (selectedDomainName) selectedDomainName.textContent = "No domain selected";
+    if (domainCourseCount) domainCourseCount.textContent = "Choose a domain to see its courses and continue.";
 
     const saved = localStorage.getItem(STORAGE.domain);
     if (saved && domains.includes(saved)) {
@@ -123,9 +125,10 @@ async function initHomePage() {
         savedOption.closest(".domain-option").classList.add("is-selected");
       }
       if (continueBtn) continueBtn.disabled = false;
+      if (selectedDomainName) selectedDomainName.textContent = saved;
       if (domainCourseCount) {
         const count = courseCounts.get(saved);
-        domainCourseCount.textContent = `${saved} · ${count} ${count === 1 ? "course" : "courses"} available`;
+        domainCourseCount.textContent = `${count} ${count === 1 ? "course" : "courses"} available in this domain.`;
       }
     }
 
@@ -154,11 +157,12 @@ async function initHomePage() {
         option.classList.toggle("is-selected", option.querySelector("input").checked);
       });
       if (continueBtn) continueBtn.disabled = !chosen;
+      if (selectedDomainName) selectedDomainName.textContent = chosen || "No domain selected";
       if (domainCourseCount) {
         const count = courseCounts.get(chosen) || 0;
         domainCourseCount.textContent = chosen
-          ? `${chosen} · ${count} ${count === 1 ? "course" : "courses"} available`
-          : "Choose a domain to preview its available courses.";
+          ? `${count} ${count === 1 ? "course" : "courses"} available in this domain.`
+          : "Choose a domain to see its courses and continue.";
       }
       if (statusEl) statusEl.textContent = "";
     });
@@ -189,6 +193,7 @@ async function initHomePage() {
     console.error("Failed to load domains:", err);
     domainOptions.textContent = "The learning domains could not be loaded.";
     if (continueBtn) continueBtn.disabled = true;
+    if (selectedDomainName) selectedDomainName.textContent = "Catalogue unavailable";
     if (domainCourseCount) domainCourseCount.textContent = "The learning domains could not be loaded.";
     if (statusEl) statusEl.textContent = "Please refresh the page to try again.";
   }

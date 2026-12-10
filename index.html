@@ -56,14 +56,23 @@
         </div>
         <fieldset class="domain-options-fieldset">
           <legend class="field-label">Available learning domains</legend>
-          <div id="domain-options" class="domain-options" aria-describedby="domain-course-count home-domain-status"></div>
+          <div class="domain-picker-layout">
+            <div id="domain-options" class="domain-options" aria-describedby="domain-course-count home-domain-status"></div>
+            <aside id="domain-preview" class="domain-preview" aria-label="Selected domain preview">
+              <div class="domain-preview-topline">
+                <span class="domain-preview-step">01</span>
+                <span class="domain-preview-label">YOUR SELECTION</span>
+              </div>
+              <h4 id="selected-domain-name" aria-live="polite">No domain selected</h4>
+              <p id="domain-course-count" class="domain-preview-copy" aria-live="polite">Choose a domain to see its courses and continue.</p>
+              <div class="domain-preview-divider" aria-hidden="true"></div>
+              <p class="domain-preview-note">Your courses and skill benchmark will be tailored to this domain.</p>
+              <button type="button" id="continue-domain-btn" class="btn btn-primary" disabled>
+                Continue to learning tracks <span aria-hidden="true">→</span>
+              </button>
+            </aside>
+          </div>
         </fieldset>
-        <div class="domain-card-footer">
-          <p id="domain-course-count" class="domain-course-count" aria-live="polite">Loading the course catalogue…</p>
-          <button type="button" id="continue-domain-btn" class="btn btn-primary" disabled>
-            Continue to learning tracks
-          </button>
-        </div>
         <p id="home-domain-status" class="form-status" role="status" aria-live="polite"></p>
       </div>
 
