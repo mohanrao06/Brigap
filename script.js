@@ -54,9 +54,6 @@ async function initHomePage() {
   const journeySection = document.getElementById("journey-section");
   const journeyTitle = document.getElementById("journey-title");
   const domainOptions = document.getElementById("domain-options");
-  const domainSearch = document.getElementById("domain-search");
-  const domainListSummary = document.getElementById("domain-list-summary");
-  const domainEmptyState = document.getElementById("domain-empty-state");
   const continueBtn = document.getElementById("continue-domain-btn");
   const changeBtn = document.getElementById("change-domain-btn");
   const stepDomain = document.getElementById("step-domain");
@@ -112,7 +109,6 @@ async function initHomePage() {
         </label>
       `;
     }).join("");
-    if (domainListSummary) domainListSummary.textContent = `${domains.length} domains available`;
     if (continueBtn) continueBtn.disabled = true;
     if (courseCountSummary) courseCountSummary.textContent = String(courses.length);
     if (domainCountSummary) domainCountSummary.textContent = String(domains.length);
@@ -165,23 +161,6 @@ async function initHomePage() {
           : "Choose a domain to preview its available courses.";
       }
       if (statusEl) statusEl.textContent = "";
-    });
-
-    domainSearch?.addEventListener("input", () => {
-      const query = domainSearch.value.trim().toLocaleLowerCase();
-      let visibleCount = 0;
-      domainOptions.querySelectorAll(".domain-option").forEach((option) => {
-        const domain = option.querySelector(".domain-option-name").textContent;
-        const matches = domain.toLocaleLowerCase().includes(query);
-        option.hidden = !matches;
-        if (matches) visibleCount++;
-      });
-      if (domainListSummary) {
-        domainListSummary.textContent = query
-          ? `${visibleCount} of ${domains.length} domains`
-          : `${domains.length} domains available`;
-      }
-      if (domainEmptyState) domainEmptyState.hidden = visibleCount > 0;
     });
 
     continueBtn?.addEventListener("click", () => {
