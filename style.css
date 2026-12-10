@@ -1251,12 +1251,6 @@ body::before {
   font-weight: 700;
 }
 
-.proof-divider {
-  width: 1px;
-  height: 17px;
-  background: #d5ddd4;
-}
-
 .panel-kicker {
   color: #67816a;
   font-size: 9px;
@@ -1381,7 +1375,34 @@ body::before {
 .domain-options {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  height: clamp(280px, 55vh, 460px);
+  min-height: 280px;
+  align-content: start;
   gap: 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: #9bab9c #eef2ed;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  padding: 9px;
+  border: 1px solid #e0e6dd;
+  border-radius: 13px;
+  background: #f8faf7;
+}
+
+.domain-options::-webkit-scrollbar {
+  width: 8px;
+}
+
+.domain-options::-webkit-scrollbar-track {
+  border-radius: 999px;
+  background: #eef2ed;
+}
+
+.domain-options::-webkit-scrollbar-thumb {
+  border: 2px solid #eef2ed;
+  border-radius: 999px;
+  background: #9bab9c;
 }
 
 .domain-option {
@@ -1402,7 +1423,7 @@ body::before {
 
 .domain-option-content {
   display: flex;
-  min-height: 64px;
+  min-height: 56px;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
@@ -1437,7 +1458,7 @@ body::before {
   display: flex;
   min-width: 0;
   flex-direction: column;
-  gap: 6px;
+  justify-content: center;
 }
 
 .domain-option-name {
@@ -1445,12 +1466,6 @@ body::before {
   font-size: 11px;
   font-weight: 600;
   line-height: 1.4;
-}
-
-.domain-option-count {
-  color: #7a867d;
-  font-size: 10px;
-  font-variant-numeric: tabular-nums;
 }
 
 .domain-option-indicator {
@@ -1535,7 +1550,6 @@ body::before {
   color: #d7e1d8;
   font-size: 12px;
   line-height: 1.6;
-  font-variant-numeric: tabular-nums;
 }
 
 .domain-preview-divider {
@@ -1811,6 +1825,7 @@ body::before {
 
   .domain-options {
     grid-template-columns: 1fr;
+    height: clamp(280px, 48vh, 400px);
   }
 
   .domain-preview {

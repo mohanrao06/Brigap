@@ -60,10 +60,8 @@ async function initHomePage() {
   const stepLevel = document.getElementById("step-level");
   const domainPill = document.getElementById("chosen-domain-pill");
   const selectedDomainName = document.getElementById("selected-domain-name");
-  const domainCourseCount = document.getElementById("domain-course-count");
-  const courseCountSummary = document.getElementById("catalog-course-count");
+  const domainPreviewCopy = document.getElementById("domain-preview-copy");
   const domainCountSummary = document.getElementById("domain-option-count");
-  const beginnerCourseCount = document.getElementById("beginner-course-count");
   const statusEl = document.getElementById("home-domain-status");
   const journeyProgress = document.getElementById("journey-progress");
 
@@ -87,23 +85,18 @@ async function initHomePage() {
     const courses = await res.json();
     if (!Array.isArray(courses)) throw new Error("Course catalog format is invalid");
 
-    const courseCounts = new Map();
-    courses.forEach((course) => {
-      const domain = String(course["Domain"] || "").trim();
-      if (domain) courseCounts.set(domain, (courseCounts.get(domain) || 0) + 1);
-    });
-    const domains = [...courseCounts.keys()].sort();
+    const domains = [...new Set(
+      courses.map((course) => String(course["Domain"] || "").trim()).filter(Boolean)
+    )].sort();
     if (!domains.length) throw new Error("Course catalog has no learning domains");
 
     domainOptions.innerHTML = domains.map((domain, index) => {
-      const count = courseCounts.get(domain);
       return `
         <label class="domain-option">
           <input class="domain-option-input" type="radio" name="home-domain" id="home-domain-${index}" value="${escapeHtml(domain)}">
           <span class="domain-option-content">
             <span class="domain-option-copy">
               <span class="domain-option-name">${escapeHtml(domain)}</span>
-              <span class="domain-option-count">${count} ${count === 1 ? "course" : "courses"}</span>
             </span>
             <span class="domain-option-indicator" aria-hidden="true"></span>
           </span>
@@ -111,10 +104,9 @@ async function initHomePage() {
       `;
     }).join("");
     if (continueBtn) continueBtn.disabled = true;
-    if (courseCountSummary) courseCountSummary.textContent = String(courses.length);
     if (domainCountSummary) domainCountSummary.textContent = String(domains.length);
     if (selectedDomainName) selectedDomainName.textContent = "No domain selected";
-    if (domainCourseCount) domainCourseCount.textContent = "Choose a domain to see its courses and continue.";
+    if (domainPreviewCopy) domainPreviewCopy.textContent = "Choose a domain to see your learning options.";
 
     const saved = localStorage.getItem(STORAGE.domain);
     if (saved && domains.includes(saved)) {
@@ -126,10 +118,7 @@ async function initHomePage() {
       }
       if (continueBtn) continueBtn.disabled = false;
       if (selectedDomainName) selectedDomainName.textContent = saved;
-      if (domainCourseCount) {
-        const count = courseCounts.get(saved);
-        domainCourseCount.textContent = `${count} ${count === 1 ? "course" : "courses"} available in this domain.`;
-      }
+      if (domainPreviewCopy) domainPreviewCopy.textContent = "Your learning options are ready for this domain.";
     }
 
     const showLevelStep = (domain) => {
@@ -137,10 +126,6 @@ async function initHomePage() {
       stepDomain.hidden = true;
       stepLevel.hidden = false;
       if (domainPill) domainPill.textContent = domain;
-      if (beginnerCourseCount) {
-        const count = courseCounts.get(domain) || 0;
-        beginnerCourseCount.textContent = `${count} ${count === 1 ? "course" : "courses"} in this domain`;
-      }
       if (journeyProgress) {
         journeyProgress.setAttribute("data-step", "2");
         journeyProgress.setAttribute("aria-label", "Step 2 of 2");
@@ -158,11 +143,10 @@ async function initHomePage() {
       });
       if (continueBtn) continueBtn.disabled = !chosen;
       if (selectedDomainName) selectedDomainName.textContent = chosen || "No domain selected";
-      if (domainCourseCount) {
-        const count = courseCounts.get(chosen) || 0;
-        domainCourseCount.textContent = chosen
-          ? `${count} ${count === 1 ? "course" : "courses"} available in this domain.`
-          : "Choose a domain to see its courses and continue.";
+      if (domainPreviewCopy) {
+        domainPreviewCopy.textContent = chosen
+          ? "Your learning options are ready for this domain."
+          : "Choose a domain to see your learning options.";
       }
       if (statusEl) statusEl.textContent = "";
     });
@@ -194,7 +178,7 @@ async function initHomePage() {
     domainOptions.textContent = "The learning domains could not be loaded.";
     if (continueBtn) continueBtn.disabled = true;
     if (selectedDomainName) selectedDomainName.textContent = "Catalogue unavailable";
-    if (domainCourseCount) domainCourseCount.textContent = "The learning domains could not be loaded.";
+    if (domainPreviewCopy) domainPreviewCopy.textContent = "The learning domains could not be loaded.";
     if (statusEl) statusEl.textContent = "Please refresh the page to try again.";
   }
 }

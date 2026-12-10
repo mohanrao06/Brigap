@@ -24,9 +24,7 @@
         <button type="button" id="start-journey-btn" class="btn btn-primary hero-cta">
           Get started <span aria-hidden="true">→</span>
         </button>
-        <div class="hero-proof" aria-label="Learning options">
-          <span><strong id="catalog-course-count">—</strong> curated courses</span>
-          <span class="proof-divider" aria-hidden="true"></span>
+        <div class="hero-proof" aria-label="Learning domains">
           <span><strong id="domain-option-count">—</strong> learning domains</span>
         </div>
       </div>
@@ -57,16 +55,16 @@
         <fieldset class="domain-options-fieldset">
           <legend class="field-label">Available learning domains</legend>
           <div class="domain-picker-layout">
-            <div id="domain-options" class="domain-options" aria-describedby="domain-course-count home-domain-status"></div>
+            <div id="domain-options" class="domain-options" aria-describedby="domain-preview-copy home-domain-status"></div>
             <aside id="domain-preview" class="domain-preview" aria-label="Selected domain preview">
               <div class="domain-preview-topline">
                 <span class="domain-preview-step">01</span>
                 <span class="domain-preview-label">YOUR SELECTION</span>
               </div>
               <h4 id="selected-domain-name" aria-live="polite">No domain selected</h4>
-              <p id="domain-course-count" class="domain-preview-copy" aria-live="polite">Choose a domain to see its courses and continue.</p>
+              <p id="domain-preview-copy" class="domain-preview-copy" aria-live="polite">Choose a domain to see your learning options.</p>
               <div class="domain-preview-divider" aria-hidden="true"></div>
-              <p class="domain-preview-note">Your courses and skill benchmark will be tailored to this domain.</p>
+              <p class="domain-preview-note">Explore courses or take a skill benchmark for this domain.</p>
               <button type="button" id="continue-domain-btn" class="btn btn-primary" disabled>
                 Continue to learning tracks <span aria-hidden="true">→</span>
               </button>
@@ -92,7 +90,7 @@
               <p class="track-desc">Browse courses in your chosen domain, arranged from foundational through to advanced.</p>
             </div>
             <div class="track-footer">
-              <span id="beginner-course-count">Explore the full course list</span>
+              <span>Explore the full course list</span>
               <span class="track-action">View courses</span>
             </div>
           </a>
