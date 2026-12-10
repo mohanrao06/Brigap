@@ -54,6 +54,9 @@ async function initHomePage() {
   const journeySection = document.getElementById("journey-section");
   const journeyTitle = document.getElementById("journey-title");
   const domainOptions = document.getElementById("domain-options");
+  const domainSearch = document.getElementById("domain-search");
+  const domainListSummary = document.getElementById("domain-list-summary");
+  const domainEmptyState = document.getElementById("domain-empty-state");
   const continueBtn = document.getElementById("continue-domain-btn");
   const changeBtn = document.getElementById("change-domain-btn");
   const stepDomain = document.getElementById("step-domain");
@@ -109,10 +112,11 @@ async function initHomePage() {
         </label>
       `;
     }).join("");
+    if (domainListSummary) domainListSummary.textContent = `${domains.length} domains available`;
     if (continueBtn) continueBtn.disabled = true;
     if (courseCountSummary) courseCountSummary.textContent = String(courses.length);
     if (domainCountSummary) domainCountSummary.textContent = String(domains.length);
-    if (domainCourseCount) domainCourseCount.textContent = "Select a domain to preview available courses.";
+    if (domainCourseCount) domainCourseCount.textContent = "Choose a domain to preview its available courses.";
 
     const saved = localStorage.getItem(STORAGE.domain);
     if (saved && domains.includes(saved)) {
@@ -125,7 +129,7 @@ async function initHomePage() {
       if (continueBtn) continueBtn.disabled = false;
       if (domainCourseCount) {
         const count = courseCounts.get(saved);
-        domainCourseCount.textContent = `${count} ${count === 1 ? "course" : "courses"} available in this domain.`;
+        domainCourseCount.textContent = `${saved} · ${count} ${count === 1 ? "course" : "courses"} available`;
       }
     }
 
@@ -148,6 +152,7 @@ async function initHomePage() {
     };
 
     domainOptions.addEventListener("change", (event) => {
+      if (!event.target.matches('input[name="home-domain"]')) return;
       const chosen = event.target.value;
       domainOptions.querySelectorAll(".domain-option").forEach((option) => {
         option.classList.toggle("is-selected", option.querySelector("input").checked);
@@ -156,10 +161,27 @@ async function initHomePage() {
       if (domainCourseCount) {
         const count = courseCounts.get(chosen) || 0;
         domainCourseCount.textContent = chosen
-          ? `${count} ${count === 1 ? "course" : "courses"} available in this domain.`
-          : "Select a domain to preview available courses.";
+          ? `${chosen} · ${count} ${count === 1 ? "course" : "courses"} available`
+          : "Choose a domain to preview its available courses.";
       }
       if (statusEl) statusEl.textContent = "";
+    });
+
+    domainSearch?.addEventListener("input", () => {
+      const query = domainSearch.value.trim().toLocaleLowerCase();
+      let visibleCount = 0;
+      domainOptions.querySelectorAll(".domain-option").forEach((option) => {
+        const domain = option.querySelector(".domain-option-name").textContent;
+        const matches = domain.toLocaleLowerCase().includes(query);
+        option.hidden = !matches;
+        if (matches) visibleCount++;
+      });
+      if (domainListSummary) {
+        domainListSummary.textContent = query
+          ? `${visibleCount} of ${domains.length} domains`
+          : `${domains.length} domains available`;
+      }
+      if (domainEmptyState) domainEmptyState.hidden = visibleCount > 0;
     });
 
     continueBtn?.addEventListener("click", () => {

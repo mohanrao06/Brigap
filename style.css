@@ -1371,10 +1371,69 @@ body::before {
   font-weight: 700;
 }
 
+.domain-options-toolbar {
+  display: grid;
+  grid-template-columns: minmax(180px, 360px) auto;
+  align-items: center;
+  gap: 8px 14px;
+  margin-bottom: 16px;
+}
+
+.domain-search-label {
+  grid-column: 1 / -1;
+  color: #526457;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.domain-search {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 13px;
+  border: 1px solid #dce3db;
+  border-radius: 10px;
+  background: #fbfcf9;
+  color: #2e3d33;
+  font: inherit;
+  font-size: 12px;
+  transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+}
+
+.domain-search::placeholder {
+  color: #929c93;
+}
+
+.domain-search:focus-visible {
+  border-color: #78977f;
+  outline: 3px solid rgba(49, 93, 73, 0.18);
+  outline-offset: 2px;
+  background: #fff;
+}
+
+.domain-list-summary {
+  color: #778279;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
 .domain-options {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
+}
+
+.domain-option[hidden],
+.domain-empty-state[hidden] {
+  display: none;
+}
+
+.domain-empty-state {
+  padding: 30px 16px;
+  border: 1px dashed #dce3db;
+  border-radius: 12px;
+  color: #778279;
+  font-size: 13px;
+  text-align: center;
 }
 
 .domain-option {
@@ -1700,6 +1759,10 @@ body::before {
 
   .domain-options {
     grid-template-columns: 1fr;
+  }
+
+  .domain-options-toolbar {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .domain-card-footer .btn {

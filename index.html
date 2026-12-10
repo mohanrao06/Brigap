@@ -56,7 +56,13 @@
         </div>
         <fieldset class="domain-options-fieldset">
           <legend class="field-label">Available learning domains</legend>
+          <div class="domain-options-toolbar">
+            <label class="domain-search-label" for="domain-search">Find a domain</label>
+            <input id="domain-search" class="domain-search" type="search" placeholder="e.g. Technology, Finance" autocomplete="off">
+            <p id="domain-list-summary" class="domain-list-summary" aria-live="polite"></p>
+          </div>
           <div id="domain-options" class="domain-options" aria-describedby="domain-course-count home-domain-status"></div>
+          <p id="domain-empty-state" class="domain-empty-state" hidden>No domains match your search. Try another term.</p>
         </fieldset>
         <div class="domain-card-footer">
           <p id="domain-course-count" class="domain-course-count" aria-live="polite">Loading the course catalogue…</p>
